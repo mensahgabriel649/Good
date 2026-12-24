@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCore — School Management System</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Login Screen */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      padding: 1.5rem;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      padding: 2.25rem 2rem;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+    .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .login-brand .brand-icon {
+      width: 52px; height: 52px;
+      font-size: 1.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .login-brand h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .login-brand p { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+    .login-error {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* App Shell */
+    #app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+    #app-shell.visible { display: flex; }
+
+    aside {
+      width: 250px;
+      background: var(--sidebar);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0 0.5rem 1.5rem;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 1rem;
+    }
+    .brand-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.25rem;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 700; }
+    .brand span { font-size: 0.75rem; color: #94a3b8; display: block; }
+    nav { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    nav button {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      transition: all 0.15s;
+    }
+    nav button:hover { background: var(--sidebar-hover); color: #fff; }
+    nav button.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .logout-btn {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 0.7rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .logout-btn:hover { background: #334155; }
+
+    /* Main Content */
+    main {
+      margin-left: 250px;
+      flex: 1;
+      padding: 2rem;
+      max-width: 1200px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .topbar h2 { font-size: 1.6rem; font-weight: 700; }
+    .topbar p { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-yellow { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; margin-top: 0.4rem; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 960px) {
+      aside { width: 70px; padding: 1rem 0.5rem; }
+      .brand div, nav button span, .logout-btn span { display: none; }
+      main { margin-left: 70px; padding: 1rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 1.5rem;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Forms */
+    .form-group { margin-bottom: 0.9rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.3rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); text-decoration: none; }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* Compact Summary Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.65rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .empty { text-align: center; color: var(--muted); padding: 1.5rem; font-style: italic; }
+
+    /* Sections */
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    .att-btn { padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+    .att-btn.present { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .att-btn.absent { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .att-btn.late { background: #fef3c7; border-color: #d97706; color: #92400e; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">🎓</div>
+        <h1>EduCore SMS</h1>
+        <p>Sign in to access the school portal</p>
+      </div>
+      <div class="login-error" id="login-error">Invalid username or password.</div>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-user" required placeholder="Enter username" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" required placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:0.5rem;">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app-shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <h1>EduCore SMS</h1>
+          <span>Staff Portal</span>
+        </div>
+      </div>
+      <nav>
+        <button class="active" onclick="showTab('dashboard', this)">📊 <span>Dashboard</span></button>
+        <button onclick="showTab('students', this)">👨‍🎓 <span>Enroll Student</span></button>
+        <button onclick="showTab('attendance', this)">📅 <span>Take Attendance</span></button>
+        <button onclick="showTab('grades', this)">📝 <span>Record Grades</span></button>
+        <button onclick="showTab('fees', this)">💳 <span>Log Fee Payment</span></button>
+        <button onclick="showTab('teachers', this)">👩‍🏫 <span>Add Teacher</span></button>
+      </nav>
+      <button class="logout-btn" onclick="logout()">🚪 <span>Sign Out</span></button>
+    </aside>
+
+    <main>
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="section active">
+        <div class="topbar">
+          <div>
+            <h2>Dashboard Summary</h2>
+            <p>Live overview of school activity and recent entries.</p>
+          </div>
+          <button class="btn btn-outline" onclick="renderAll()">↻ Refresh</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Students</div>
+            <div class="kpi-value" id="kpi-students">0</div>
+            <div class="kpi-sub">Active enrollments</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fees Collected</div>
+            <div class="kpi-value" style="color: var(--success);" id="kpi-collected">0.00</div>
+            <div class="kpi-sub" id="kpi-balance">Outstanding: 0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Average Score</div>
+            <div class="kpi-value" style="color: var(--primary);" id="kpi-avg">0%</div>
+            <div class="kpi-sub" id="kpi-grades-count">0 grades recorded</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Teachers</div>
+            <div class="kpi-value" id="kpi-teachers">0</div>
+            <div class="kpi-sub" id="kpi-att-today">Today's attendance: -</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Quick Entry</h3>
+            <div style="display:flex; flex-direction:column; gap:0.65rem;">
+              <button class="btn btn-primary" onclick="showTabByName('students')">+ Enroll New Student</button>
+              <button class="btn btn-outline" onclick="showTabByName('attendance')">✓ Take Daily Attendance</button>
+              <button class="btn btn-outline" onclick="showTabByName('grades')">✎ Record Exam Grade</button>
+              <button class="btn btn-outline" onclick="showTabByName('fees')">$ Log Fee Payment</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Latest 5 Enrollments <span class="badge badge-blue">Recent</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Fee Status</th></tr></thead>
+                <tbody id="dash-recent-students"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENROLL STUDENT -->
+      <section id="tab-students" class="section">
+        <div class="topbar">
+          <div>
+            <h2>Enroll New Student</h2>
+            <p>Submit new student registration details below.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Student Registration Form</h3>
+            <form id="student-form">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="s_name" required placeholder="e.g. Ama Mensah" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Class / Grade *</label>
+                  <input type="text" id="s_class" required placeholder="e.g. JHS 2A" />
+                </div>
+                <div class="form-group">
+                  <label>Gender</label>
+                  <select id="s_gender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Guardian Name</label>
+                  <input type="text" id="s_guardian" placeholder="e.g. Mr. Mensah" />
+                </div>
+                <div class="form-group">
+                  <label>Guardian Contact</label>
+                  <input type="text" id="s_contact" placeholder="e.g. 024-000-0000" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Total Fees Due</label>
+                  <input type="number" id="s_fees_due" step="0.01" value="0" min="0" />
+                </div>
+                <div class="form-group">
+                  <label>Initial Fees Paid</label>
+                  <input type="number" id="s_fees_paid" step="0.01" value="0" min="0" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Student</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Recent Enrollments</h3>
+            <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;">Showing the 5 most recent entries for confirmation.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Class</th></tr></thead>
+                <tbody id="recent-students-mini"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="tab-attendance" class="section">
+        <div class="topbar">
+          <div>
+            <h2>Take Daily Attendance</h2>
+            <p>Mark students Present, Late, or Absent and submit.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-row" style="max-width:520px; margin-bottom:1.25rem;">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="att-date" onchange="renderAttendanceSheet()" />
+            </div>
+            <div class="form-group">
+              <label>Class</label>
+              <select id="att-class" onchange="renderAttendanceSheet()"></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Mark Status</th></tr></thead>
+              <tbody id="attendance-sheet"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:1rem; display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary" style="width:auto;" onclick="saveAttendance()">Submit Attendance</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRADES -->
+      <section id="tab-grades" class="section">
+        <div class="topbar">
+          <div>
+            <h2>Record Grades</h2>
+            <p>Enter exam scores. Letter grades are calculated automatically.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Grade Entry Form</h3>
+            <form id="grade-form">
+              <div class="form-group">
+                <label>Select Student *</label>
+                <select id="g_student" required></select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Subject *</label>
+                  <input type="text" id="g_subject" required placeholder="e.g. Mathematics" />
+                </div>
+                <div class="form-group">
+                  <label>Score (0–100) *</label>
+                  <input type="number" id="g_score" min="0" max="100" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Term *</label>
+                  <input type="text" id="g_term" required value="Term 1 2026" />
+                </div>
+                <div class="form-group">
+                  <label>Remarks</label>
+                  <input type="text" id="g_remarks" placeholder="Optional note" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Grade</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Latest 5 Grades Logged</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student</th><th>Subject</th><th>Score</th><th>Grade</th></tr></thead>
+                <tbody id="recent-grades-mini"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEES -->
+      <section id="tab-fees" class="section">
+        <div class="topbar">
+          <div>
+            <h2>Log Fee Payment</h2>
+            <p>Record incoming fee payments and update student balances.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Payment Entry Form</h3>
+            <form id="fee-form">
+              <div class="form-group">
+                <label>Select Student *</label>
+                <select id="f_student" required onchange="showSelectedBalance()"></select>
+              </div>
+              <div id="f_balance_hint" style="font-size:0.84rem; color:var(--muted); margin-bottom:0.85rem;"></div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Amount Paid *</label>
+                  <input type="number" id="f_amount" step="0.01" min="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label>Payment Method</label>
+                  <select id="f_method">
+                    <option value="Cash">Cash</option>
+                    <option value="Mobile Money">Mobile Money</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Card">Card</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Receipt / Reference No.</label>
+                <input type="text" id="f_ref" placeholder="Auto-generated if blank" />
+              </div>
+              <button type="submit" class="btn btn-primary">Submit Payment</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Latest 5 Receipts</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Receipt</th><th>Student</th><th>Amount</th></tr></thead>
+                <tbody id="recent-payments-mini"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEACHERS -->
+      <section id="tab-teachers" class="section">
+        <div class="topbar">
+          <div>
+            <h2>Add Teacher / Staff</h2>
+            <p>Register new faculty members.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Teacher Entry Form</h3>
+            <form id="teacher-form">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="t_name" required placeholder="e.g. Mr. Kofi Owusu" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Primary Subject *</label>
+                  <input type="text" id="t_subject" required placeholder="e.g. Science" />
+                </div>
+                <div class="form-group">
+                  <label>Assigned Class</label>
+                  <input type="text" id="t_class" placeholder="e.g. JHS 1" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Phone / Email</label>
+                <input type="text" id="t_contact" placeholder="e.g. 020-000-0000" />
+              </div>
+              <button type="submit" class="btn btn-primary">Save Teacher</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Staff Summary</h3>
+            <p style="color:var(--muted); font-size:0.88rem;">
+              Total staff registered: <strong id="t_total_count">0</strong>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ---- AUTHENTICATION ----
+    const SMS_USER = 'staff';
+    const SMS_PASS = 'school2026';
+
+    function checkAuth() {
+      const authed = sessionStorage.getItem('educore_sms_auth') === '1';
+      document.getElementById('login-screen').style.display = authed ? 'none' : 'flex';
+      document.getElementById('app-shell').classList.toggle('visible', authed);
+      if (authed) renderAll();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      if (u === SMS_USER && p === SMS_PASS) {
+        sessionStorage.setItem('educore_sms_auth', '1');
+        document.getElementById('login-error').style.display = 'none';
+        e.target.reset();
+        checkAuth();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem('educore_sms_auth');
+      checkAuth();
+    }
+
+    // ---- STORAGE HELPERS ----
+    const getDB = (k) => JSON.parse(localStorage.getItem(k) || '[]');
+    const saveDB = (k, v) => {
+      localStorage.setItem(k, JSON.stringify(v));
+      localStorage.setItem('sch_last_updated', new Date().toLocaleString());
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function showTabByName(name) {
+      const btn = [...document.querySelectorAll('nav button')].find(b => b.getAttribute('onclick').includes(name));
+      showTab(name, btn);
+    }
+
+    function calcLetter(score) {
+      if (score >= 80) return { l: 'A', cls: 'badge-green' };
+      if (score >= 70) return { l: 'B', cls: 'badge-blue' };
+      if (score >= 60) return { l: 'C', cls: 'badge-yellow' };
+      if (score >= 50) return { l: 'D', cls: 'badge-yellow' };
+      return { l: 'F', cls: 'badge-red' };
+    }
+
+    // ---- ENROLL STUDENT ----
+    document.getElementById('student-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const students = getDB('sch_students');
+      const nextCode = 'STU-' + String(students.length + 101).padStart(3, '0');
+      students.push({
+        id: Date.now(),
+        student_code: nextCode,
+        full_name: document.getElementById('s_name').value.trim(),
+        grade: document.getElementById('s_class').value.trim(),
+        gender: document.getElementById('s_gender').value,
+        guardian_name: document.getElementById('s_guardian').value.trim(),
+        guardian_contact: document.getElementById('s_contact').value.trim(),
+        fees_due: Number(document.getElementById('s_fees_due').value || 0),
+        fees_paid: Number(document.getElementById('s_fees_paid').value || 0),
+        created_at: new Date().toLocaleString()
+      });
+      saveDB('sch_students', students);
+      e.target.reset();
+      toast('Student saved! (' + nextCode + ')');
+      renderAll();
+    });
+
+    // ---- ATTENDANCE ----
+    let tempAtt = {};
+    function renderAttendanceSheet() {
+      const dateEl = document.getElementById('att-date');
+      if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      const selectedDate = dateEl.value;
+      const students = getDB('sch_students');
+      const classes = [...new Set(students.map(s => s.grade))];
+      const classSel = document.getElementById('att-class');
+      const currentClass = classSel.value;
+      classSel.innerHTML = '<option value="ALL">All Classes</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (classes.includes(currentClass)) classSel.value = currentClass;
+
+      const existing = getDB('sch_attendance').filter(a => a.date === selectedDate);
+      tempAtt = {};
+      existing.forEach(a => tempAtt[a.student_id] = a.status);
+
+      const list = classSel.value === 'ALL' ? students : students.filter(s => s.grade === classSel.value);
+      document.getElementById('attendance-sheet').innerHTML = list.map(s => {
+        const st = tempAtt[s.id] || 'Present';
+        tempAtt[s.id] = st;
+        return `
+          <tr>
+            <td>${s.student_code || s.id}</td>
+            <td><strong>${s.full_name}</strong></td>
+            <td>${s.grade}</td>
+            <td>
+              <button type="button" class="att-btn ${st === 'Present' ? 'present' : ''}" onclick="setAtt(${s.id}, 'Present', this)">Present</button>
+              <button type="button" class="att-btn ${st === 'Late' ? 'late' : ''}" onclick="setAtt(${s.id}, 'Late', this)">Late</button>
+              <button type="button" class="att-btn ${st === 'Absent' ? 'absent' : ''}" onclick="setAtt(${s.id}, 'Absent', this)">Absent</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4" class="empty">Enroll students first to mark attendance.</td></tr>';
+    }
+
+    function setAtt(studentId, status, btn) {
+      tempAtt[studentId] = status;
+      const row = btn.parentElement;
+      row.querySelectorAll('.att-btn').forEach(b => b.className = 'att-btn');
+      btn.classList.add(status.toLowerCase());
+    }
+
+    function saveAttendance() {
+      const date = document.getElementById('att-date').value;
+      if (!date) return alert('Select a date.');
+      const students = getDB('sch_students');
+      let records = getDB('sch_attendance').filter(a => a.date !== date || !tempAtt.hasOwnProperty(a.student_id));
+      Object.entries(tempAtt).forEach(([sid, status]) => {
+        const s = students.find(x => x.id === Number(sid));
+        if (s) {
+          records.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            date,
+            student_id: Number(sid),
+            student_name: s.full_name,
+            class_name: s.grade,
+            status
+          });
+        }
+      });
+      saveDB('sch_attendance', records);
+      toast('Attendance saved for ' + date + '!');
+      renderDashboard();
+    }
+
+    // ---- GRADES ----
+    document.getElementById('grade-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sid = Number(document.getElementById('g_student').value);
+      if (!sid) return alert('Please enroll a student first.');
+      const score = Number(document.getElementById('g_score').value);
+      const grades = getDB('sch_grades');
+      grades.push({
+        id: Date.now(),
+        student_id: sid,
+        subject: document.getElementById('g_subject').value.trim(),
+        score,
+        letter: calcLetter(score).l,
+        term: document.getElementById('g_term').value.trim(),
+        remarks: document.getElementById('g_remarks').value.trim(),
+        created_at: new Date().toLocaleDateString()
+      });
+      saveDB('sch_grades', grades);
+      e.target.reset();
+      document.getElementById('g_term').value = 'Term 1 2026';
+      toast('Grade saved!');
+      renderAll();
+    });
+
+    // ---- FEES ----
+    function showSelectedBalance() {
+      const sid = Number(document.getElementById('f_student').value);
+      const hint = document.getElementById('f_balance_hint');
+      const s = getDB('sch_students').find(x => x.id === sid);
+      if (!s) { hint.textContent = ''; return; }
+      const bal = Number(s.fees_due || 0) - Number(s.fees_paid || 0);
+      hint.innerHTML = `Current balance for <strong>${s.full_name}</strong>: <span class="badge ${bal <= 0 ? 'badge-green' : 'badge-red'}">${bal <= 0 ? 'Paid in full' : bal.toFixed(2) + ' due'}</span>`;
+    }
+
+    document.getElementById('fee-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sid = Number(document.getElementById('f_student').value);
+      const amount = Number(document.getElementById('f_amount').value);
+      if (!sid) return alert('Select a student first.');
+      const students = getDB('sch_students');
+      const s = students.find(x => x.id === sid);
+      if (!s) return;
+      s.fees_paid = Number(s.fees_paid || 0) + amount;
+      saveDB('sch_students', students);
+
+      const payments = getDB('sch_payments');
+      const ref = document.getElementById('f_ref').value.trim() || ('RCP-' + String(Date.now()).slice(-6));
+      payments.push({
+        id: Date.now(),
+        receipt: ref,
+        student_id: sid,
+        student_name: s.full_name,
+        amount,
+        method: document.getElementById('f_method').value,
+        date: new Date().toLocaleString()
+      });
+      saveDB('sch_payments', payments);
+      e.target.reset();
+      toast(`Payment of ${amount.toFixed(2)} saved!`);
+      renderAll();
+    });
+
+    // ---- TEACHERS ----
+    document.getElementById('teacher-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const teachers = getDB('sch_teachers');
+      teachers.push({
+        id: Date.now(),
+        full_name: document.getElementById('t_name').value.trim(),
+        subject: document.getElementById('t_subject').value.trim(),
+        assigned_class: document.getElementById('t_class').value.trim(),
+        contact: document.getElementById('t_contact').value.trim(),
+        created_at: new Date().toLocaleDateString()
+      });
+      saveDB('sch_teachers', teachers);
+      e.target.reset();
+      toast('Teacher saved!');
+      renderAll();
+    });
+
+    // ---- RENDER RELEVANT SUMMARIES ONLY ----
+    function refreshDropdowns() {
+      const students = getDB('sch_students');
+      const opts = students.length
+        ? students.map(s => `<option value="${s.id}">${s.full_name} (${s.grade})</option>`).join('')
+        : '<option value="">-- Enroll a student first --</option>';
+      document.getElementById('g_student').innerHTML = opts;
+      document.getElementById('f_student').innerHTML = opts;
+      showSelectedBalance();
+    }
+
+    function renderDashboard() {
+      const students = getDB('sch_students');
+      const grades = getDB('sch_grades');
+      const teachers = getDB('sch_teachers');
+      const attendance = getDB('sch_attendance');
+      const payments = getDB('sch_payments');
+
+      const totalDue = students.reduce((a, b) => a + Number(b.fees_due || 0), 0);
+      const totalPaid = students.reduce((a, b) => a + Number(b.fees_paid || 0), 0);
+      const avg = grades.length ? (grades.reduce((a, b) => a + Number(b.score || 0), 0) / grades.length) : 0;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const todayAtt = attendance.filter(a => a.date === today);
+      const presentCount = todayAtt.filter(a => a.status === 'Present' || a.status === 'Late').length;
+
+      document.getElementById('kpi-students').textContent = students.length;
+      document.getElementById('kpi-collected').textContent = totalPaid.toFixed(2);
+      document.getElementById('kpi-balance').textContent = `Outstanding: ${Math.max(0, totalDue - totalPaid).toFixed(2)}`;
+      document.getElementById('kpi-avg').textContent = avg.toFixed(1) + '%';
+      document.getElementById('kpi-grades-count').textContent = `${grades.length} grades recorded`;
+      document.getElementById('kpi-teachers').textContent = teachers.length;
+      document.getElementById('t_total_count').textContent = teachers.length;
+      document.getElementById('kpi-att-today').textContent = todayAtt.length
+        ? `Today: ${presentCount}/${todayAtt.length} present`
+        : "Today's attendance: Not marked";
+
+      const recentStudents = [...students].reverse().slice(0, 5);
+      document.getElementById('dash-recent-students').innerHTML = recentStudents.map(s => {
+        const bal = Number(s.fees_due || 0) - Number(s.fees_paid || 0);
+        return `
+          <tr>
+            <td><code>${s.student_code || s.id}</code></td>
+            <td><strong>${s.full_name}</strong></td>
+            <td>${s.grade}</td>
+            <td><span class="badge ${bal <= 0 ? 'badge-green' : 'badge-yellow'}">${bal <= 0 ? 'Paid' : 'Pending'}</span></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4" class="empty">No students yet.</td></tr>';
+
+      document.getElementById('recent-students-mini').innerHTML = recentStudents.map(s => `
+        <tr>
+          <td><code>${s.student_code || s.id}</code></td>
+          <td><strong>${s.full_name}</strong></td>
+          <td>${s.grade}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="3" class="empty">No recent entries.</td></tr>';
+
+      const sMap = Object.fromEntries(students.map(s => [s.id, s.full_name]));
+      document.getElementById('recent-grades-mini').innerHTML = [...grades].reverse().slice(0, 5).map(g => {
+        const l = calcLetter(g.score);
+        return `
+          <tr>
+            <td><strong>${sMap[g.student_id] || 'Unknown'}</strong></td>
+            <td>${g.subject}</td>
+            <td>${g.score}%</td>
+            <td><span class="badge ${l.cls}">${l.l}</span></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4" class="empty">No grades logged yet.</td></tr>';
+
+      document.getElementById('recent-payments-mini').innerHTML = [...payments].reverse().slice(0, 5).map(p => `
+        <tr>
+          <td><code>${p.receipt}</code></td>
+          <td><strong>${p.student_name}</strong></td>
+          <td style="color:var(--success); font-weight:600;">${Number(p.amount).toFixed(2)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="3" class="empty">No payments logged yet.</td></tr>';
+    }
+
+    function renderAll() {
+      refreshDropdowns();
+      renderDashboard();
+      renderAttendanceSheet();
+    }
+
+    window.addEventListener('storage', () => {
+      if (sessionStorage.getItem('educore_sms_auth') === '1') renderAll();
+    });
+    checkAuth();
+  </script>
+</body>
+</html>
